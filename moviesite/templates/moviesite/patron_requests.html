@@ -1,0 +1,46 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>My Private Requests</title>
+    <link href="https://bootswatch.com/5/lux/bootstrap.min.css" rel="stylesheet" />
+</head>
+<body>
+    {% include 'moviesite/patron_navbar.html' %}
+    
+    <div class="container mt-5">
+        <br>
+        <br>
+        <br>
+        <br>
+        <h2 class="text-white">My Private Requests</h2>
+        {% if patron_requests %}
+            <br>
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th class="text-end">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for request in patron_requests %}
+                    <tr>
+                        <td>{{ request.collection.title }}</td>
+                        <td class="text-end">
+                            <a class="btn btn-primary btn-sm">{{ request.status }}</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <br>
+            <p class="text-white">You have no private requests yet.</p>
+        {% endif %}
+    </div>
+
+    {% include 'moviesite/footer.html' %}
+</body>
+</html>

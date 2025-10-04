@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Movie Site</title>
+  <script src="https://accounts.google.com/gsi/client" async></script>
+  <link href="https://cdn.jsdelivr.net/npm/bootswatch@5.3.2/dist/lux/bootstrap.min.css" rel="stylesheet" />
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f8f9fa;
+      margin: 0;
+      padding-top: 80px; /* reserve space for navbar */
+    }
+
+    .container {
+      max-width: 1200px;
+    }
+
+    img.profile-pic {
+      border-radius: 50%;
+      width: 100px;
+      height: 100px;
+      object-fit: cover;
+      margin-bottom: 15px;
+    }
+
+    img.movie-poster {
+      width: 80px;
+      height: 120px;
+      object-fit: cover;
+    }
+
+    .upload-btn {
+      background-color: #007bff;
+      color: white;
+      padding: 8px 16px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    .upload-btn:hover {
+      background-color: #0056b3;
+    }
+
+    .section-card {
+      background: white;
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 20px;
+      margin-top: 70px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    .movie-card {
+      margin-bottom: 15px;
+      transition: all 0.2s ease-in-out;
+    }
+
+    .movie-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .card-body p {
+      margin: 5px 0;
+    }
+  </style>
+</head>
+
+<body>
+  {% include 'moviesite/librarian_navbar.html' %}
+
+  <div class="container">
+    {% if user %}
+      <div class="section-card text-center">
+        {% if user.profile_picture_url %}
+          <img src="{{ user.profile_picture_url }}" alt="User picture" class="profile-pic" />
+        {% else %}
+          <p>No profile picture uploaded yet.</p>
+        {% endif %}
+        
+        <h4>Hi {{ user.first_name }} {{ user.last_name }} 🙂</h4>
+        <p><strong>Email:</strong> {{ user.email }}</p>
+        <p><strong>Join Date:</strong> {{ user.join_date|date:"F d, Y" }}</p>
+        <p><strong>Role:</strong> {% if user.is_librarian %}Librarian{% else %}Patron{% endif %}</p>
+
+        <form id="uploadForm" action="{% url 'user-profile-image-upload' %}" method="POST" enctype="multipart/form-data">
+          {% csrf_token %}
+          {{ form.profile_picture }}
+        </form>
+
+        <script>
+          const input = document.querySelector('input[type="file"]');
+          if (input) {
+            input.addEventListener('change', function () {
+              if (input.files.length > 0) {
+                document.getElementById('uploadForm').submit();
+              }
+            });
+          }
+        </script>
+      </div>
+
+      <div class="row">
+        <!-- Current Rentals -->
+        <div class="col-lg-4">
+          <div class="section-card">
+            <h5 class="text-center">Your Current Rentals</h5>
+            <p class="text-muted text-center">Movies you’re currently renting.</p>
+            {% if rented_movies %}
+              {% for rented in rented_movies %}
+                <a href="{% url 'movie-details' rented.movie.movie_id %}" class="text-decoration-none text-dark">
+                  <div class="card movie-card">
+                    <div class="d-flex p-2 align-items-center">
+                      <img src="{{ rented.movie.image.url }}" alt="Movie poster" class="movie-poster me-3">
+                      <div class="card-body p-1">
+                        <h6 class="card-title">{{ rented.movie.title }}</h6>
+                        <p class="card-text">
+                          Rental: <strong>{{ rented.rental_date|date:"F d, Y" }}</strong><br>
+                          Return: <strong>{{ rented.return_date|date:"F d, Y" }}</strong><br>
+                          Left: <strong>{{ rented.remaining_string }}</strong>
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </a>
+              {% endfor %}
+            {% else %}
+              <p class="text-center">No active rentals.</p>
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- Past Rentals -->
+        <div class="col-lg-4">
+          <div class="section-card">
+            <h5 class="text-center">Your Past Rentals</h5>
+            <p class="text-muted text-center">Movies you've returned.</p>
+            {% if returned_rentals %}
+              {% for returned in returned_rentals %}
+                <a href="{% url 'movie-details' returned.movie.movie_id %}" class="text-decoration-none text-dark">
+                  <div class="card movie-card">
+                    <div class="d-flex p-2 align-items-center">
+                      <img src="{{ returned.movie.image.url }}" alt="Movie poster" class="movie-poster me-3">
+                      <div class="card-body p-1">
+                        <h6 class="card-title">{{ returned.movie.title }}</h6>
+                        <p class="card-text">
+                          Rented: <strong>{{ returned.rental_date|date:"F d, Y" }}</strong><br>
+                          Returned: <strong>{{ returned.return_date|date:"F d, Y" }}</strong>
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </a>
+              {% endfor %}
+            {% else %}
+              <p class="text-center">No returned rentals yet.</p>
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- Reviews -->
+        <div class="col-lg-4">
+          <div class="section-card">
+            <h5 class="text-center">Your Reviews</h5>
+            <p class="text-muted text-center">Movies you reviewed.</p>
+            {% if user_reviews %}
+              {% for review in user_reviews %}
+                <a href="{% url 'movie-details' review.movie.movie_id %}" class="text-decoration-none text-dark">
+                  <div class="card movie-card">
+                    <div class="d-flex p-2 align-items-center">
+                      <img src="{{ review.movie.image.url }}" alt="Movie poster" class="movie-poster me-3">
+                      <div class="card-body p-1">
+                        <h6 class="card-title">{{ review.movie.title }}</h6>
+                        <p class="card-text">
+                          Rating: <strong>{{ review.rating|floatformat:1 }}</strong> &#9733;<br>
+                          Review: "{{ review.review|truncatechars:40 }}"
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </a>
+                <form method="POST" action="{% url 'delete-review' review.id %}" class="mt-2 text-center">
+                  {% csrf_token %}
+                  <input type="hidden" name="next" value="{% url 'home-librarian' %}">
+                  <button type="submit" class="btn btn-danger btn-sm">Delete Review</button>
+                </form>
+              {% endfor %}
+            {% else %}
+              <p class="text-center">No reviews yet.</p>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <div class="text-center my-4">
+        <a href="/sign-out" class="btn btn-outline-primary">Sign Out</a>
+      </div>
+
+    {% else %}
+      <div class="section-card text-center">
+        <p>No user data detected.</p>
+        <a href="/login" class="btn btn-primary">Return to Login</a>
+      </div>
+    {% endif %}
+  </div>
+
+  {% include 'moviesite/footer.html' %}
+</body>
+</html>

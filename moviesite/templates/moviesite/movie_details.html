@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Movie Site</title>
+    <link href="https://bootswatch.com/5/lux/bootstrap.min.css" rel="stylesheet" type="text/css">
+
+    <style>
+        .section-divider {
+            border: none;
+            border-top: 2px solid #ffffff;
+            margin: 2rem 0 1.5rem;
+        }
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+            color: white;
+        }
+
+        body {
+            background: url('https://movierentals.s3.us-east-2.amazonaws.com/home-background.jpg');
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        main {
+            padding-top: 6rem;   /* leave space below fixed header */
+            padding-bottom: 4rem; /* leave space above footer */
+            min-height: calc(100vh - 120px); /* ensures content fills screen */
+        }
+
+        .movie-container {
+            display: flex;
+            width: 100%;
+            max-width: 90rem;
+            margin: auto;
+            padding: 2rem;
+            gap: 2rem;
+            height: calc(100vh - 120px); /* fills screen vertically under navbar/footer */
+        }
+
+        .movie-img {
+            height: calc(100vh - 10rem); /* 6rem top + 4rem bottom padding */
+            max-width: 500px;
+            flex-shrink: 0;
+        }
+
+        .movie-img img {
+            height: 70%;
+            width: auto;
+            object-fit: cover;
+            border-radius: 1rem;
+        }
+
+        .movie_details {
+            flex-grow: 1;
+            overflow-y: auto;
+            max-height: 100%;
+            padding-right: 1rem;
+            scroll-behavior: smooth;
+        }
+
+        .title-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .title-left {
+            flex: 2;
+        }
+
+        .title-right {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .description {
+            font-size: 15px;
+            margin: 1rem 0;
+            color: white;
+        }
+
+        .movie_details {
+            flex-grow: 1;
+        }
+
+        .movie_details h1,
+        .movie_details p,
+        .movie_details span {
+            color: white;
+        }
+
+        .imdb-rating {
+            font-size: 14px;
+            color: #ccc;
+        }
+
+        .patron-rating {
+            color: white;
+            font-size: 22px;
+        }
+
+        .specifics,
+        .comments,
+        .review-text {
+            font-size: 14px;
+            color: white;
+        }
+
+        .specifics {
+            margin: 15px 0;
+            font-size: 15px;
+            line-height: 1.5;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .buttons .btn {
+            font-weight: 500;
+            padding: 0.6rem 1.2rem;
+            border-radius: 0.5rem;
+            transition: background-color 0.2s ease, transform 0.1s ease;
+        }
+
+        .buttons .btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 10px rgba(255, 255, 255, 0.2);
+        }
+
+        /* Reviews Section */
+        .review-section {
+            margin-top: 3rem;
+        }
+
+        .review-section h4 {
+            color: white;
+            border-bottom: 2px solid #555;
+            padding-bottom: 5px;
+        }
+
+        .review-card {
+            background-color: #1e1e1e;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.3);
+            color: white;
+        }
+
+        .review-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: bold;
+        }
+
+        .review-rating {
+            color: gold;
+        }
+
+        .review-text {
+            margin-top: 0.5rem;
+            color: white;
+        }
+
+        form label {
+            color: white;
+            font-weight: bold;
+        }
+
+        form label {
+            color: white;
+            font-weight: bold;
+        }
+
+        form input,
+        form textarea,
+        form select {
+            background-color: #2b2b2b;
+            color: white;
+            border: 1px solid #555;
+            width: 100%;
+            padding: 0.5rem;
+            border-radius: 5px;
+        }
+        .carousel-control-prev-icon,
+        .carousel-control-next-icon {
+          background-color: rgba(0,0,0,0.6);
+          border-radius: 50%;
+          width: 3rem;
+          height: 3rem;
+          background-size: 1.5rem;
+        }
+        .carousel-control-prev,
+        .carousel-control-next {
+          width: 3rem;
+          height: 3rem;
+          top: 50%;
+          transform: translateY(-50%);
+          margin-top: 6rem;
+        }
+        /* ───── Uniform gallery rectangle ───── */
+
+        .movie-gallery{
+            width:100%;
+            /* 16 : 9 looks good for stills & backdrops – tweak as you like */
+            aspect-ratio:16/9;
+            max-height:12rem;      /* hard ceiling so it never grows too tall */
+            overflow:hidden;
+            border-radius:0.75rem;
+        }
+
+        /* make every slide fill the gallery box */
+        .movie-gallery .carousel-item,
+        .movie-gallery .gallery-img{
+            width:100%;
+            height:100%;
+        }
+
+        /* keep the picture’s proportions while filling the frame */
+        .gallery-img{
+            object-fit:cover;      /* crops excess, never distorts */
+            display:block;
+        }
+
+        /* centre the nav arrows vertically inside the shorter strip */
+        .gallery-control{
+            top:50%;
+            transform:translateY(-50%);
+        }
+    </style>    
+</head>
+
+<body>
+    {% if user_role == 'patron' %}
+        {% include 'moviesite/patron_navbar.html' %}
+    {% elif user_role == 'librarian' %}
+        {% include 'moviesite/librarian_navbar.html' %}
+    {% else %}
+        {% include 'moviesite/home_navbar.html' %}
+    {% endif %}
+    
+    <main>
+        <div class="movie-container">
+            <!-- movie poster -->
+            <div class="movie-img">
+                {% if movie.image and movie.image.url %}
+                    <img src="{{ movie.image.url }}" alt="{{ movie.title }}">
+                {% else %}
+                    <p>No image available</p>
+                {% endif %}
+                <!-- ★ NEW: gallery carousel inside the same column -->
+                {% if movie.gallery_images.all %}
+                <!-- add movie-gallery to size the whole carousel -->
+                <div id="movieGalleryCarousel"
+                    class="carousel slide movie-gallery mt-3"
+                    data-bs-ride="carousel">
+
+                    <div class="carousel-inner">
+                    {% for img in movie.gallery_images.all %}
+                        <div class="carousel-item {% if forloop.first %}active{% endif %}">
+                        <!-- use gallery-img instead of Bootstrap’s w-100 / h-25 helpers -->
+                        <img src="{{ img.image.url }}"
+                            class="gallery-img"
+                            alt="Gallery image {{ forloop.counter }}">
+                        </div>
+                    {% endfor %}
+                    </div>
+
+                    {% if movie.gallery_images.count > 1 %}
+                    <!-- add gallery-control so the arrows stay centred on the
+                        new, shorter rectangle -->
+                    <button class="carousel-control-prev gallery-control"
+                            type="button"
+                            data-bs-target="#movieGalleryCarousel"
+                            data-bs-slide="prev">
+                        <span class="carousel-control-prev-icon"></span>
+                    </button>
+                    <button class="carousel-control-next gallery-control"
+                            type="button"
+                            data-bs-target="#movieGalleryCarousel"
+                            data-bs-slide="next">
+                        <span class="carousel-control-next-icon"></span>
+                    </button>
+                    {% endif %}
+                </div>
+                {% else %}
+                <p style="color:#bbb; margin-top:1rem;">No additional images.</p>
+                {% endif %}
+            </div>
+
+
+
+            <!-- movie details -->
+            <div class="movie_details">
+
+                <!-- Title, Collections, Ratings -->
+                <div class="title-row">
+                    <div class="title-left">
+                        <h1>{{ movie.title }}</h1>
+                        <p>{{ movie.year_released }} | {{ movie.runtime }} minutes | 
+                            {% with movie.collection_to_movies.all as collections %}
+                                {% if collections %}
+                                    {% for c in collections %}
+                                        {{ c.title }}{% if not forloop.last %}, {% endif %}
+                                    {% endfor %}
+                                {% endif %}
+                            {% endwith %}
+                        </p>
+                    </div>
+                    <div class="title-right">
+                        <div class="patron-rating text-end">
+                            <strong>{{ movie.rating|floatformat:1 }}</strong> <span class="star">&#9733;</span>
+                            {% if avg_patron_rating %}
+                                <p style="font-size: 13px; color: #bbb;">Patron Rating: {{ avg_patron_rating }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            
+                <hr class="section-divider">
+            
+                <!-- Description -->
+                <div>
+                    <div class="section-title">Description</div>
+                    {% if movie.plot_description %}
+                        <div class="description">{{ movie.plot_description }}</div>
+                    {% endif %}
+                </div>
+            
+                <hr class="section-divider">
+            
+                <!-- Rent -->
+                <div>
+                    <div class="section-title">Rent</div>
+                    <div class="specifics">
+                        <p><strong>Status:</strong> {{ movie.status }}</p>
+                        <p><strong>Location:</strong> {{ movie.location }}</p>
+                    </div>
+
+                    {% if user_role == 'patron' or user_role == 'librarian' %}
+                        {% if someone_else_is_renting %}
+                            <p style="color: gray;">This movie is currently rented out.</p>
+                        {% elif is_renting %}
+                            <p style="color: gray;">You're already renting this movie.</p>
+                        {% elif is_requesting %}
+                            <p style="color: gray;">You're already requesting this movie</p>
+                        {% else %}
+                            <div class="buttons">
+                                <form method="post" action="{% url 'request_rental' movie.movie_id %}">
+                                    {% csrf_token %}
+                                    <div class="form-group">
+                                        <label for="rental_period">Rental Period (in days):</label>
+                                        <input type="number" name="rental_period" id="rental_period" class="form-control" min="1" max="31" required>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary">Rent</button>
+                                </form>                      
+                            </div>
+                        {% endif %}                
+                    {% else %}
+                        <p>
+                            <a href="{% url 'login' %}" style="color:white; text-decoration: underline;">Log in</a> to rent.
+                        </p>
+                    {% endif %}
+
+                    <div class="buttons">
+                        {% if user_role == 'librarian' %}
+                            <a href="{% url 'edit-movie' movie.movie_id %}" class="btn btn-warning">Edit</a>
+                            <form method="POST" action="{% url 'delete-movie' id=movie.movie_id %}" style="display:inline;">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-danger">Delete</button>
+                            </form>
+                        {% endif %}
+                    </div>
+                </div>
+            
+                <hr class="section-divider">
+
+                <!-- Leave a Review -->
+                <div>
+                    <div class="section-title">Leave a Review</div>
+                    {% if user_role == 'patron' or user_role == 'librarian' %}
+                        {% if existing_review %}
+                            <p style="color:gray;">You already reviewed this movie.</p>
+                        {% elif review_form %}
+                            <form method="post" class="mt-4" style="max-width: 600px;">
+                                {% csrf_token %}
+                                <div class="mb-3">
+                                    <label for="id_rating" class="form-label">Your Rating (1–5):</label>
+                                    {{ review_form.rating }}
+                                </div>
+                                <div class="mb-3">
+                                    <label for="id_review" class="form-label">Your Review:</label>
+                                    {{ review_form.review }}
+                                </div>
+                                <button type="submit" class="btn btn-primary">Submit Review</button>
+                            </form>
+                        {% endif %}
+                    {% else %}
+                        <p>
+                            <a href="{% url 'login' %}" style="color:white; text-decoration: underline;">Log in</a> to leave a review.
+                        </p>
+                    {% endif %}
+                </div>
+            
+                <hr class="section-divider">
+            
+                <!-- Patron Reviews -->
+                <div class="review-section">
+                    <div class="section-title">Reviews</div>
+                    {% if patron_reviews %}
+                        {% for review in patron_reviews %}
+                            <div class="review-card">
+                                <div class="review-header">
+                                    <span>{{ review.user }}</span>
+                                    <span class="review-rating">{{ review.rating }}/5.0 &#9733;</span>
+                                </div>
+                                <p class="review-text">{{ review.review }}</p>
+                                {% if request.session.user_data.given_name == review.user.first_name and request.session.user_data.family_name == review.user.last_name %}
+                                    <form method="POST" action="{% url 'delete-review' review.id %}" style="margin-top: 0.5rem;">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                                    </form>
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <p>No reviews yet.</p>
+                    {% endif %}
+                </div>
+            
+            </div>            
+        </div>
+    </main>
+
+    {% include 'moviesite/footer.html' %}
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5/dist/js/bootstrap.bundle.min.js"
+        integrity="…"
+        crossorigin="anonymous">
+    </script>
+</body>
+</html>
+
+
+
